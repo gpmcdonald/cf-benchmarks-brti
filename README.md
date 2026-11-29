@@ -1,10 +1,10 @@
-# CF Benchmarks BRTI add-on for Torie
+# CME CF Benchmarks add-on for Torie
 
 A **read-only** Python client and a separate local FastAPI server. It will not change the existing app or place orders. It connects directly to CF Benchmarks, not Kalshi, and has no live-data fallback to a different venue.
 
 ## 1. Install and test on Windows
 
-Extract the ZIP. Open PowerShell in its `cf-brti-addon` folder (the one containing `main.py`) and run:
+From the GitHub page choose **Code → Download ZIP**, then **Extract All** in File Explorer. Or run `git clone https://github.com/gpmcdonald/cf-benchmarks-brti.git`. Open the resulting folder until you see `main.py`; type `powershell` in the File Explorer address bar and press Enter. With Python 3.12 installed, run:
 
 ```powershell
 py -3.12 -m venv .venv
@@ -31,6 +31,14 @@ $env:CFB_ENABLE_STREAM = "1"
 Use one process so there's one upstream WebSocket connection. Set `CFB_ENABLE_STREAM` to `0` for REST only. After you stop the server with Ctrl+C, clear the key with `Remove-Item Env:CFB_API_KEY`. Don't put credentials in the browser UI, source code, or Git. This API is for local use; it doesn't authenticate downstream callers and should not be exposed publicly as-is.
 
 ## 3. Pull each dataset
+
+The [CME CF product catalog](https://www.cfbenchmarks.com/documentation/products/cme-cf) selection covered here contains **103 IDs**: 35 real-time indexes (RTIs) and 68 reference rates. The catalog includes quote currencies explicitly: for example, `ETHBTC_USDRTI` is ETH/BTC.
+
+- `GET /cfb/products` lists all included IDs without a key.
+- `GET /cfb/latest?ids=BRTI,ETHUSD_RTI,BRRNY` returns the latest values, or pass `ids=ALL` to request all in batches of at most 30. Inspect `missing`; if the provider denies a whole batch, use individual IDs to narrow it down. Inclusion in the catalog does not mean the key is licensed for that product.
+- `GET /cfb/index/{index_id}/latest`, `/recent`, and `/history` work for each catalog ID. History uses HOUR/DAY for an RTI, MONTH/YEAR for a reference rate; supply a matching UTC boundary. Reference rates are daily observations, not live spot ticks.
+- To stream more than Bitcoin, set `$env:CFB_STREAM_IDS = "BRTI,ETHUSD_RTI,SOLUSD_RTI"` **before** starting Uvicorn, or set it to `"ALL"` for all entitled RTIs in this catalog. The worker checks what the API key can access and requests the subsecond option only where advertised. Inspect `/cfb/stream-status` and read `/cfb/index/ETHUSD_RTI/live` for a selected RTI. Keep one Uvicorn worker. Leaving the variable unset keeps the original BRTI-only stream default.
+- The original `/brti/*` routes still work. Curve IDs remain a separate licensed dataset.
 
 Open http://127.0.0.1:8010/docs and use Try it out.
 

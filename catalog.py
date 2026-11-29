@@ -1,0 +1,49 @@
+"""The CME CF single-asset products included in this add-on."""
+_GROUPS = {
+    "BTC/USD": "BRR BRTI BRRNY BRRAP",
+    "BTC/EUR": "BTCEUR_RR BTCEUR_RTI",
+    "ETH/USD": "ETHUSD_RR ETHUSD_RTI ETHUSD_NY ETHUSD_AP",
+    "ETH/EUR": "ETHEUR_RR ETHEUR_RTI",
+    "ETH/BTC": "ETHBTC_USDRR ETHBTC_USDRTI",
+    "AAVE/USD": "AAVEUSD_RR AAVEUSD_RTI",
+    "ADA/USD": "ADAUSD_AP ADAUSD_NY ADAUSD_RR ADAUSD_RTI",
+    "ALGO/USD": "ALGOUSD_RR ALGOUSD_RTI",
+    "APT/USD": "APTUSD_AP APTUSD_NY APTUSD_RR APTUSD_RTI",
+    "ARB/USD": "ARBUSD_NY ARBUSD_RR ARBUSD_RTI",
+    "ATOM/USD": "ATOMUSD_RR ATOMUSD_RTI",
+    "AVAX/USD": "AVAXUSD_NY AVAXUSD_RR AVAXUSD_RTI",
+    "AXS/USD": "AXSUSD_RR AXSUSD_RTI",
+    "BCH/USD": "BCHUSD_NY BCHUSD_RR BCHUSD_RTI",
+    "CHZ/USD": "CHZUSD_RR CHZUSD_RTI",
+    "CRV/USD": "CRVUSD_RR CRVUSD_RTI",
+    "DOT/USD": "DOTUSD_AP DOTUSD_NY DOTUSD_RR DOTUSD_RTI",
+    "ENA/USD": "ENAUSD_AP ENAUSD_NY ENAUSD_RR ENAUSD_RTI",
+    "FIL/USD": "FILUSD_RR FILUSD_RTI",
+    "HBAR/USD": "HBARUSD_AP HBARUSD_NY HBARUSD_RR HBARUSD_RTI",
+    "ICP/USD": "ICPUSD_RR ICPUSD_RTI",
+    "LINK/USD": "LINKUSD_AP LINKUSD_NY LINKUSD_RR LINKUSD_RTI",
+    "LTC/USD": "LTCUSD_AP LTCUSD_NY LTCUSD_RR LTCUSD_RTI",
+    "MANA/USD": "MANAUSD_RR MANAUSD_RTI",
+    "NEAR/USD": "NEARUSD_NY NEARUSD_RR NEARUSD_RTI",
+    "ONDO/USD": "ONDOUSD_NY ONDOUSD_RTI ONDOUSD_RR",
+    "POL/USD": "POLUSD_NY POLUSD_RR POLUSD_RTI",
+    "SNX/USD": "SNXUSD_RR SNXUSD_RTI",
+    "SOL/USD": "SOLUSD_AP SOLUSD_NY SOLUSD_RR SOLUSD_RTI",
+    "SUI/USD": "SUIUSD_NY SUIUSD_RTI SUIUSD_RR",
+    "TAO/USD": "TAOUSD_AP TAOUSD_NY TAOUSD_RR TAOUSD_RTI",
+    "UNI/USD": "UNIUSD_NY UNIUSD_RR UNIUSD_RTI",
+    "XLM/USD": "XLMUSD_NY XLMUSD_RR XLMUSD_RTI",
+    "XRP/USD": "XRPUSD_AP XRPUSD_NY XRPUSD_RR XRPUSD_RTI",
+    "XTZ/USD": "XTZUSD_RR XTZUSD_RTI",
+}
+CATALOG = {i: {"id": i, "pair": pair, "kind": "rti" if i.endswith("RTI") else "reference_rate"}
+           for pair, products in _GROUPS.items() for i in products.split()}
+
+
+def select_ids(raw):
+    if raw.strip().upper() == "ALL":
+        return tuple(CATALOG)
+    ids = tuple(dict.fromkeys(x.strip().upper() for x in raw.split(",") if x.strip()))
+    if not ids or any(i not in CATALOG for i in ids):
+        raise ValueError("Use comma-separated IDs from /cfb/products or ALL")
+    return ids
